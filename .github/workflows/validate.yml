@@ -1,0 +1,33 @@
+name: Validate image
+
+on:
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build production image
+        run: docker build -f Dockerfile.prod -t strapi-base:ci .
+      - name: Smoke test production image
+        run: |
+          docker run -d --name strapi-ci -p 127.0.0.1:1337:1337 \
+            -e APP_KEYS=ci-key-one,ci-key-two,ci-key-three,ci-key-four \
+            -e API_TOKEN_SALT=ci-api-token-salt \
+            -e ADMIN_JWT_SECRET=ci-admin-jwt-secret \
+            -e JWT_SECRET=ci-user-jwt-secret \
+            -e TRANSFER_TOKEN_SALT=ci-transfer-token-salt \
+            -e ENCRYPTION_KEY=ci-encryption-key \
+            strapi-base:ci
+          trap 'docker logs strapi-ci; docker rm -f strapi-ci' EXIT
+          curl --retry 60 --retry-delay 2 --retry-connrefused --retry-all-errors \
+            --fail --silent --show-error http://127.0.0.1:1337/_health > health.json
+          expected=$(node -p "require('./package.json').dependencies['@strapi/strapi']")
+          jq -e --arg expected "$expected" '.status == "ok" and .database == "connected" and .version == $expected' health.json
