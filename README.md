@@ -1,10 +1,10 @@
 # Strapi Base
 
-Production-ready Strapi 5.61.0 base image for HelmForge charts.
+Production-ready Strapi 5.67.0 base image for HelmForge charts.
 
 ## Features
 
-- **Strapi 5.61.0** - Packaged stable release
+- **Strapi 5.67.0** - Packaged stable release
 - **Node.js 22 Alpine** - LTS base
 - **Hardened runtime** - Build-only npm and Vite tooling removed from the final image
 - **Multi-database** - SQLite, PostgreSQL, MySQL
@@ -19,7 +19,7 @@ Production-ready Strapi 5.61.0 base image for HelmForge charts.
 ### Docker
 
 ```bash
-docker pull helmforge/strapi-base:5.61.0
+docker pull helmforge/strapi-base:5.67.0
 
 docker run -p 1337:1337 \
   -e APP_KEYS="key1,key2,key3,key4" \
@@ -28,7 +28,7 @@ docker run -p 1337:1337 \
   -e JWT_SECRET="your-secret" \
   -e TRANSFER_TOKEN_SALT="your-salt" \
   -e ENCRYPTION_KEY="your-encryption-key" \
-  helmforge/strapi-base:5.61.0
+  helmforge/strapi-base:5.67.0
 ```
 
 ### Docker Compose
@@ -55,13 +55,13 @@ helm install strapi helmforge/strapi
 **Development** (Content-Type Builder enabled):
 
 ```bash
-docker run -e NODE_ENV=development helmforge/strapi-base:5.61.0
+docker run -e NODE_ENV=development helmforge/strapi-base:5.67.0
 ```
 
 **Production** (optimized, schema fixed):
 
 ```bash
-docker run -e NODE_ENV=production helmforge/strapi-base:5.61.0
+docker run -e NODE_ENV=production helmforge/strapi-base:5.67.0
 ```
 
 ## Environment Variables
@@ -101,9 +101,22 @@ Response:
   "timestamp": "2026-04-10T02:00:00.000Z",
   "uptime": 123.45,
   "database": "connected",
-  "version": "5.61.0"
+  "version": "5.67.0"
 }
 ```
+
+## Upgrading to 5.67.0
+
+Review the upstream [5.62.0](https://github.com/strapi/strapi/releases/tag/v5.62.0),
+[5.63.0](https://github.com/strapi/strapi/releases/tag/v5.63.0),
+[5.64.0](https://github.com/strapi/strapi/releases/tag/v5.64.0),
+[5.65.0](https://github.com/strapi/strapi/releases/tag/v5.65.0),
+[5.66.0](https://github.com/strapi/strapi/releases/tag/v5.66.0), and
+[5.67.0](https://github.com/strapi/strapi/releases/tag/v5.67.0) releases.
+Back up the database and uploaded media before upgrading. Changes include stricter
+filter validation, relationship validation at startup, and upload provider method
+handling. Custom schemas and upload providers should be tested with the new
+release before deploying the image to a production environment.
 
 ## Building
 
